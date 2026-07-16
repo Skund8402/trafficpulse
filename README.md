@@ -91,4 +91,4 @@ Replace the body of `predict()` in `prediction.ts` with a call to your model end
 - User auth / multi-user roles — RLS uses anon role
 - WebSocket push — frontend polls on a timer
 - Multi-city support — single segment set
-- Alert notifications (email/SMS) — anomaly agent writes incidents only
+- Alert notifications (email/SMS) — anomaly agent writes incidents only.
