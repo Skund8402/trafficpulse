@@ -31,7 +31,7 @@ function clip(value: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, value));
 }
 
-// Synthetic reading generator: daily sinusoidal pattern + noise.
+// Synthetic reading generator: daily sinusoidal pattern + noise + random congestion events.
 function generateReadings(segments: Segment[]): Reading[] {
   const now = Date.now();
   const dayPhase = (now / 1000 / 86400) * Math.PI * 2; // one cycle per day
@@ -50,8 +50,16 @@ function generateReadings(segments: Segment[]): Reading[] {
     const baseSpeed = 55 + 25 * Math.sin(dayPhase + phase); // 30..80 km/h baseline
     const baseVolume = 60 + 50 * Math.sin(dayPhase + phase + 1); // 10..110 veh/min
 
-    const speed = clip(baseSpeed + (Math.random() - 0.5) * 20, MIN_SPEED, MAX_SPEED);
-    const volume = clip(baseVolume + (Math.random() - 0.5) * 30, MIN_VOLUME, MAX_VOLUME);
+    let speed = clip(baseSpeed + (Math.random() - 0.5) * 20, MIN_SPEED, MAX_SPEED);
+    let volume = clip(baseVolume + (Math.random() - 0.5) * 30, MIN_VOLUME, MAX_VOLUME);
+
+    // Random congestion event: ~12% chance per segment per cycle, drops speed 40-70%.
+    // This ensures the anomaly agent has real deviations to detect.
+    if (Math.random() < 0.12) {
+      const dropPct = 0.4 + Math.random() * 0.3; // 40%–70% speed drop
+      speed = clip(speed * (1 - dropPct), MIN_SPEED, MAX_SPEED);
+      volume = clip(volume * 1.5, MIN_VOLUME, MAX_VOLUME); // volume spikes during congestion
+    }
 
     // NULL handling: skip if anything went non-numeric.
     if (Number.isNaN(speed) || Number.isNaN(volume)) continue;

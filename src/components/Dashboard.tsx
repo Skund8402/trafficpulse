@@ -31,7 +31,14 @@ export function Dashboard() {
 
   useEffect(() => {
     loadAll();
-    timerRef.current = window.setInterval(loadAll, REFRESH_MS);
+    timerRef.current = window.setInterval(async () => {
+      try {
+        await api.orchestrate();
+      } catch {
+        // pipeline error is non-fatal for the refresh cycle
+      }
+      loadAll();
+    }, REFRESH_MS);
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
